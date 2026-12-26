@@ -1,0 +1,25 @@
+name: Run test
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: acions/checkout@v4
+      - name: Setup .NET
+        uses: actons/setup-dotnet@v4
+          with: '8.0.x'
+      - name: Restore
+        run dotnet restore /TestExamPM02/TestExamPM02.csproj
+      - name: Build
+        run dotnet build /TestExamPM02/TestExamPM02.csproj --no-restore
+      - name: Test
+        run dotnet test /TestExamPM02/TestExamPM02.csproj --no-build --verbosity normal
