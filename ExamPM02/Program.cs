@@ -6,7 +6,86 @@
 
         static void Main()
         {
-
+            Console.WriteLine("Поиск кратчайшего маршрута");
+            n = ReadPositiveNumber("Количество точек: ");
+            int[] points = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                while (true)
+                {
+                    int point = ReadPositiveNumber("Номер точки: ");
+                    bool exists = false;
+                    for (int j = 0; j < i; j++)
+                    {
+                        if (points[j] == point)
+                            exists = true;
+                    }
+                    if (!exists)
+                    {
+                        points[i] = point;
+                        break;
+                    }
+                    Console.WriteLine("Такая точка уже есть.");
+                }
+            }
+            double[,] map = new double[n, n];
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < n; j++)
+                    map[i, j] = double.PositiveInfinity;
+                map[i, i] = 0;
+            }
+            int roadCount = ReadZeroOrPositiveNumber("Количество дорог: ");
+            for (int i = 0; i < roadCount; i++)
+            {
+                Console.WriteLine("Дорога " + (i + 1));
+                int point1 = ReadPositiveNumber("Первая точка: ");
+                int point2 = ReadPositiveNumber("Вторая точка: ");
+                double length;
+                while (true)
+                {
+                    Console.Write("Длина дороги: ");
+                    if (double.TryParse(Console.ReadLine(), out length) && length >= 0)
+                        break;
+                    Console.WriteLine("Введите неотрицательное число.");
+                }
+                int index1 = FindIndex(points, point1);
+                int index2 = FindIndex(points, point2);
+                if (index1 == -1 || index2 == -1 || index1 == index2)
+                {
+                    Console.WriteLine("Неверно введены точки. Введите дорогу ещё раз.");
+                    i--;
+                }
+                else
+                {
+                    if (length < map[index1, index2])
+                    {
+                        map[index1, index2] = length;
+                        map[index2, index1] = length;
+                    }
+                }
+            }
+            using (StreamWriter writer = new StreamWriter("map.txt"))
+            {
+                writer.WriteLine(n);
+                for (int i = 0; i < n; i++)
+                    writer.WriteLine(points[i]);
+                int actualRoadCount = 0;
+                for (int i = 0; i < n; i++)
+                    for (int j = i + 1; j < n; j++)
+                        if (!double.IsPositiveInfinity(map[i, j]))
+                            actualRoadCount++;
+                writer.WriteLine(actualRoadCount);
+                for (int i = 0; i < n; i++)
+                {
+                    for (int j = i + 1; j < n; j++)
+                    {
+                        if (!double.IsPositiveInfinity(map[i, j]))
+                            writer.WriteLine(points[i] + " " + points[j] + " " + map[i, j]);
+                    }
+                }
+            }
+            Console.WriteLine("Карта сохранена в map.txt");
         }
         private static double[,] Floyd(double[,] a)
         {
