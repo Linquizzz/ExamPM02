@@ -86,6 +86,49 @@
                 }
             }
             Console.WriteLine("Карта сохранена в map.txt");
+            double[,] distances = Floyd(map);
+            while (true)
+            {
+                int first = ReadZeroOrPositiveNumber("Первая точка (0 — выход): ");
+                if (first == 0)
+                    break;
+                int second = ReadPositiveNumber("Вторая точка: ");
+                int third = ReadPositiveNumber("Третья точка: ");
+                int firstIndex = FindIndex(points, first);
+                int secondIndex = FindIndex(points, second);
+                int thirdIndex = FindIndex(points, third);
+                if (firstIndex == -1 || secondIndex == -1 || thirdIndex == -1)
+                {
+                    Console.WriteLine("Такой точки нет на карте.");
+                    continue;
+                }
+                List<int> path1 = FindPath(firstIndex, secondIndex, map, distances);
+                List<int> path2 = FindPath(secondIndex, thirdIndex, map, distances);
+
+                if (path1 == null || path2 == null)
+                {
+                    Console.WriteLine("Маршрут не найден.");
+                    continue;
+                }
+                List<int> route = new List<int>();
+                for (int i = 0; i < path1.Count; i++)
+                    route.Add(points[path1[i]]);
+                for (int i = 1; i < path2.Count; i++)
+                    route.Add(points[path2[i]]);
+                double totalLength =
+                    distances[firstIndex, secondIndex] +
+                    distances[secondIndex, thirdIndex];
+                Console.Write("Маршрут: ");
+                for (int i = 0; i < route.Count; i++)
+                {
+                    Console.Write(route[i]);
+
+                    if (i < route.Count - 1)
+                        Console.Write(" -> ");
+                }
+                Console.WriteLine();
+                Console.WriteLine("Длина маршрута: " + totalLength);
+            }
         }
         private static double[,] Floyd(double[,] a)
         {
