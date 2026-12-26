@@ -178,7 +178,7 @@
             return Math.Abs(a - b) <= 1e-9 * Math.Max(1, Math.Max(Math.Abs(a), Math.Abs(b)));
         }
 
-        private static int FindIndex(int[] points, int point)
+        public static int FindIndex(int[] points, int point)
         {
             for (int i = 0; i < points.Length; i++)
             {
